@@ -1,0 +1,56 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+model Produto {
+  id          Int      @id @default(autoincrement())
+  descricao   String
+  situacao    Int      @default(1)
+  preco       Float    @default(0.0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  deletedAt   DateTime?
+  itensVenda  ItemVenda[]
+}
+
+model Cliente {
+  id          Int      @id @default(autoincrement())
+  nome        String
+  situacao    Int      @default(1)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  deletedAt   DateTime?
+  vendas      Venda[]
+}
+
+model Venda {
+  id          Int      @id @default(autoincrement())
+  data        DateTime @default(now())
+  idCliente   Int
+  valorICMS   Float    @default(0.0)
+  valorTotal  Float    @default(0.0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  deletedAt   DateTime?
+  cliente     Cliente  @relation(fields: [idCliente], references: [id])
+  itens       ItemVenda[]
+}
+
+model ItemVenda {
+  id            Int      @id @default(autoincrement())
+  idVenda       Int
+  idProduto     Int
+  qtde          Int      @default(1)
+  preco         Float    @default(0.0)
+  percentualICMS Float    @default(0.0)
+  valorICMS     Float    @default(0.0)
+  valorTotal    Float    @default(0.0)
+  venda         Venda    @relation(fields: [idVenda], references: [id], onDelete: Cascade)
+  produto       Produto  @relation(fields: [idProduto], references: [id])
+}
+
